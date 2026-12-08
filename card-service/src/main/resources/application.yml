@@ -1,0 +1,80 @@
+
+spring:
+  application:
+    name: card-service
+
+  # Database Configuration
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    # HikariCP Connection Pool
+    hikari:
+      pool-name: PBCS-CardService-Pool
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: 3000
+      idle-timeout: 300000
+      max-lifetime: 1500000
+      validation-timeout: 1000
+      leak-detection-threshold: 0
+
+  # JPA and Hibernate Configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  # Flyway Database Migration
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    clean-disabled: true
+    validate-on-migrate: true
+    baseline-on-migrate: false
+
+  # Graceful Shutdown
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8082}
+  shutdown: graceful
+
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.pbcs.cardservice: INFO
+    org.hibernate.SQL: WARN
+    com.zaxxer.hikari: INFO
+    org.springframework.security: INFO

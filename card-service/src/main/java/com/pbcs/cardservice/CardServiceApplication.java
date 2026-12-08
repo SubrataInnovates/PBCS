@@ -8,7 +8,7 @@ public class CardServiceApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(CardServiceApplication.class, args);
-		System.out.println("Hello Coder");
+		
 	}
 
 }
