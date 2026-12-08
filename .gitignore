@@ -1,0 +1,19 @@
+# STS / Eclipse
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+*.launch
+
+# Build artifacts
+target/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
