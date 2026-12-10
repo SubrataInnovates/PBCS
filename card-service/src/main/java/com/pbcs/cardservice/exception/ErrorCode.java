@@ -81,7 +81,11 @@ public enum ErrorCode {
     	BALANCE_LIMIT_EXCEEDED(
     	    HttpStatus.CONFLICT,
     	    "Card balance exceeds the permitted limit"
-    	);
+    	),
+	INVALID_CURSOR(
+		    HttpStatus.BAD_REQUEST,
+		    "Invalid pagination cursor"
+		);
 
     private final HttpStatus status;
 

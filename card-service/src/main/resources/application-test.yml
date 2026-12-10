@@ -1,0 +1,9 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:18081
+          jwk-set-uri: http://localhost:18081/.well-known/jwks.json
+          audiences:
+            - card-service
