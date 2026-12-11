@@ -1,4 +1,8 @@
 
+# PBCS Cache Configuration
+pbcs:
+  cache:
+    enabled: ${CACHE_ENABLED:true}
 spring:
   application:
     name: card-service
@@ -50,6 +54,21 @@ spring:
           jwk-set-uri: ${JWT_JWK_SET_URI}
           audiences:
             - card-service
+
+  # Redis Configuration
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6380}
+      database: 0
+      client-type: lettuce
+      client-name: pbcs-card-service
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
+      lettuce:
+        shutdown-timeout: 100ms
 
   # Graceful Shutdown
   lifecycle:

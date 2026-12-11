@@ -14,3 +14,9 @@ spring:
 logging:
   level:
     com.pbcs.cardservice: DEBUG
+    
+    
+management:
+  endpoint:
+    health:
+      show-components: always

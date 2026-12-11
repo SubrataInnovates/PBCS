@@ -2,6 +2,9 @@
 package com.pbcs.cardservice.transaction.service;
 
 import java.nio.charset.StandardCharsets;
+import org.springframework.cache.annotation.Cacheable;
+
+import com.pbcs.cardservice.config.RedisCacheConfig;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Base64;
@@ -83,33 +86,50 @@ public class CardTransactionQueryService {
     // INDIVIDUAL TRANSACTION DETAILS
     // ==========================================
 
-    @Transactional(readOnly = true)
-    public CardTransactionResponse getTransactionByReference(
-            String ownerUserId,
-            UUID transactionReference) {
 
-        validateOwner(ownerUserId);
+    @Cacheable(
+    	    cacheNames = RedisCacheConfig.TRANSACTION_DETAILS,
+    	    key = "#p0 + ':' + #p1",
+    	    condition = "#p0 != null"
+    	        + " && !#p0.isBlank()"
+    	        + " && #p0.length() <= 128"
+    	        + " && #p1 != null"
+    	        + " && !T(org.springframework.transaction.support."
+    	        + "TransactionSynchronizationManager)"
+    	        + ".isSynchronizationActive()"
+    	        + " && !T(org.springframework.transaction.support."
+    	        + "TransactionSynchronizationManager)"
+    	        + ".isActualTransactionActive()"
+    	)
+    	@Transactional(readOnly = true)
+public CardTransactionResponse getTransactionByReference(
+        String ownerUserId,
+        UUID transactionReference) {
 
-        if (transactionReference == null) {
-            throw new BusinessException(
-                    ErrorCode.VALIDATION_FAILED
-            );
-        }
+    validateOwner(ownerUserId);
 
-        CardTransaction transaction =
-                transactionRepository
-                    .findByTransactionReferenceAndCard_OwnerUserId(
-                        transactionReference.toString(),
-                        ownerUserId
-                    )
-                    .orElseThrow(() ->
-                        new BusinessException(
-                            ErrorCode.TRANSACTION_NOT_FOUND
-                        )
-                    );
+    if (transactionReference == null) {
 
-        return transactionMapper.toResponse(transaction);
+        throw new BusinessException(
+                ErrorCode.VALIDATION_FAILED
+        );
     }
+
+    CardTransaction transaction =
+            transactionRepository
+                .findByTransactionReferenceAndCard_OwnerUserId(
+                    transactionReference.toString(),
+                    ownerUserId
+                )
+                .orElseThrow(() ->
+                    new BusinessException(
+                        ErrorCode.TRANSACTION_NOT_FOUND
+                    )
+                );
+
+    return transactionMapper.toResponse(transaction);
+}
+
 
 
     // ==========================================
