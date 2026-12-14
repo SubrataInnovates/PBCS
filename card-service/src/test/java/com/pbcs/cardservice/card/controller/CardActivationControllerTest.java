@@ -7,6 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.util.UUID;
+import com.pbcs.cardservice.ratelimit.config.RateLimitProperties;
+import com.pbcs.cardservice.ratelimit.service.RedisRateLimitService;
+import com.pbcs.cardservice.ratelimit.util.RateLimitOperationResolver;
 
 import org.junit.jupiter.api.Test;
 
@@ -36,9 +39,20 @@ class CardActivationControllerTest {
 
     @MockitoBean
     private CardActivationService activationService;
+    
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+    
+    @MockitoBean
+    private RateLimitProperties rateLimitProperties;
+
+    @MockitoBean
+    private RedisRateLimitService rateLimitService;
+
+    @MockitoBean
+    private RateLimitOperationResolver operationResolver;
+    
 
     private static final String OWNER = "user-101";
 

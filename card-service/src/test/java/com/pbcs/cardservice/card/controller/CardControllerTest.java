@@ -2,6 +2,9 @@
 package com.pbcs.cardservice.card.controller;
 
 import static org.mockito.Mockito.*;
+import com.pbcs.cardservice.ratelimit.config.RateLimitProperties;
+import com.pbcs.cardservice.ratelimit.service.RedisRateLimitService;
+import com.pbcs.cardservice.ratelimit.util.RateLimitOperationResolver;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -58,6 +61,15 @@ class CardControllerTest {
 
     private static final String CARD_REFERENCE =
             "97a84316-514a-4cb8-949c-503a40ab2672";
+    
+    @MockitoBean
+    private RateLimitProperties rateLimitProperties;
+
+    @MockitoBean
+    private RedisRateLimitService rateLimitService;
+
+    @MockitoBean
+    private RateLimitOperationResolver operationResolver;
 
 
     // ==========================================

@@ -32,7 +32,10 @@ import com.pbcs.cardservice.transaction.dto.CardTransactionRequest;
 import com.pbcs.cardservice.transaction.dto.CardTransactionResponse;
 import com.pbcs.cardservice.transaction.enums.TransactionType;
 import com.pbcs.cardservice.transaction.service.CardTransactionService;
-
+import com.pbcs.cardservice.ratelimit.config.RateLimitProperties;
+import com.pbcs.cardservice.ratelimit.service.RedisRateLimitService;
+import com.pbcs.cardservice.ratelimit.util.RateLimitOperationResolver;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @WebMvcTest(CardTransactionController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -43,6 +46,14 @@ class CardTransactionControllerTest {
 
     @MockitoBean
     private CardTransactionService transactionService;
+    @MockitoBean
+    private RateLimitProperties rateLimitProperties;
+
+    @MockitoBean
+    private RedisRateLimitService rateLimitService;
+
+    @MockitoBean
+    private RateLimitOperationResolver operationResolver;
 
     @MockitoBean
     private JwtDecoder jwtDecoder;

@@ -13,5 +13,7 @@ pbcs:
     enabled: false
 
   otp:
-    # Dummy secret for automated tests ONLY
     hmac-secret: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+
+  rate-limit:
+    enabled: false

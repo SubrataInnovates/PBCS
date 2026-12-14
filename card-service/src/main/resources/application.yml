@@ -1,12 +1,56 @@
 
 # PBCS Cache Configuration
 # PBCS Configuration
+
 pbcs:
+
   cache:
     enabled: ${CACHE_ENABLED:true}
 
   otp:
     hmac-secret: ${OTP_HMAC_SECRET}
+
+  rate-limit:
+
+    enabled: ${RATE_LIMIT_ENABLED:true}
+
+    policies:
+
+      create-card:
+        capacity: ${RATE_LIMIT_CREATE_CAPACITY:5}
+        refill-per-minute: ${RATE_LIMIT_CREATE_REFILL:5}
+        failure-policy: FAIL_CLOSED
+
+      list-cards:
+        capacity: ${RATE_LIMIT_LIST_CAPACITY:60}
+        refill-per-minute: ${RATE_LIMIT_LIST_REFILL:60}
+        failure-policy: FAIL_OPEN
+
+      reload:
+        capacity: ${RATE_LIMIT_RELOAD_CAPACITY:10}
+        refill-per-minute: ${RATE_LIMIT_RELOAD_REFILL:10}
+        failure-policy: FAIL_CLOSED
+
+      debit:
+        capacity: ${RATE_LIMIT_DEBIT_CAPACITY:10}
+        refill-per-minute: ${RATE_LIMIT_DEBIT_REFILL:10}
+        failure-policy: FAIL_CLOSED
+
+      transaction-history:
+        capacity: ${RATE_LIMIT_HISTORY_CAPACITY:60}
+        refill-per-minute: ${RATE_LIMIT_HISTORY_REFILL:60}
+        failure-policy: FAIL_OPEN
+
+      otp-request:
+        capacity: ${RATE_LIMIT_OTP_REQUEST_CAPACITY:5}
+        refill-per-minute: ${RATE_LIMIT_OTP_REQUEST_REFILL:5}
+        failure-policy: FAIL_CLOSED
+
+      otp-verify:
+        capacity: ${RATE_LIMIT_OTP_VERIFY_CAPACITY:10}
+        refill-per-minute: ${RATE_LIMIT_OTP_VERIFY_REFILL:10}
+        failure-policy: FAIL_CLOSED
+
 spring:
   application:
     name: card-service
