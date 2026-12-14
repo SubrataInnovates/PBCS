@@ -7,8 +7,11 @@ spring:
           jwk-set-uri: http://localhost:18081/.well-known/jwks.json
           audiences:
             - card-service
-            
-            
+
 pbcs:
   cache:
     enabled: false
+
+  otp:
+    # Dummy secret for automated tests ONLY
+    hmac-secret: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="

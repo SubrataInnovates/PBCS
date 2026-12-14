@@ -1,8 +1,12 @@
 
 # PBCS Cache Configuration
+# PBCS Configuration
 pbcs:
   cache:
     enabled: ${CACHE_ENABLED:true}
+
+  otp:
+    hmac-secret: ${OTP_HMAC_SECRET}
 spring:
   application:
     name: card-service

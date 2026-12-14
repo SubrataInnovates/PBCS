@@ -85,7 +85,35 @@ public enum ErrorCode {
 	INVALID_CURSOR(
 		    HttpStatus.BAD_REQUEST,
 		    "Invalid pagination cursor"
-		);
+		),
+	OTP_RESEND_COOLDOWN(
+		    HttpStatus.TOO_MANY_REQUESTS,
+		    "Please wait before requesting another OTP"
+		),
+
+		OTP_SEND_LIMIT_EXCEEDED(
+		    HttpStatus.TOO_MANY_REQUESTS,
+		    "OTP request limit exceeded"
+		),
+
+		OTP_SERVICE_UNAVAILABLE(
+		    HttpStatus.SERVICE_UNAVAILABLE,
+		    "OTP service temporarily unavailable"
+		),
+		OTP_VERIFICATION_LOCKED(
+			    HttpStatus.TOO_MANY_REQUESTS,
+			    "OTP verification is temporarily locked"
+			),
+		INVALID_OTP(
+			    HttpStatus.BAD_REQUEST,
+			    "Invalid OTP"
+			),
+
+			OTP_CHALLENGE_INVALID(
+			    HttpStatus.BAD_REQUEST,
+			    "OTP challenge is invalid or expired"
+			);
+	
 
     private final HttpStatus status;
 

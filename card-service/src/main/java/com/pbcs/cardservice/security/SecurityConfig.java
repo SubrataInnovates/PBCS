@@ -78,6 +78,28 @@ public class SecurityConfig {
                 		    "/api/v1/cards/*/transactions/cursor",
                 		    "/api/v1/transactions/*"
                 		).hasAuthority("SCOPE_cards.transactions.read")
+                	.requestMatchers(
+                	        HttpMethod.POST,
+                	        "/api/v1/cards/*/activation/otp"
+                	)
+                	.hasAuthority("SCOPE_cards.activate")
+
+                	.requestMatchers(
+                	        HttpMethod.POST,
+                	        "/api/v1/cards/*/activate"
+                	)
+                	.hasAuthority("SCOPE_cards.activate")
+                	.requestMatchers(
+                	        HttpMethod.POST,
+                	        "/api/v1/cards/*/deactivation/otp"
+                	)
+                	.hasAuthority("SCOPE_cards.deactivate")
+
+                	.requestMatchers(
+                	        HttpMethod.POST,
+                	        "/api/v1/cards/*/deactivate"
+                	)
+                	.hasAuthority("SCOPE_cards.deactivate")
 
                 .anyRequest().denyAll()
             )

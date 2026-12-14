@@ -27,241 +27,351 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Card {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "card_reference", nullable = false,
-            unique = true, length = 36, updatable = false)
-    private String cardReference;
-
-    @Column(name = "owner_user_id", nullable = false,
-            length = 128, updatable = false)
-    private String ownerUserId;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(name = "card_holder_name", nullable = false,
-            length = 100)
-    private String cardHolderName;
+	@JdbcTypeCode(SqlTypes.CHAR)
+	@Column(name = "card_reference", nullable = false, unique = true, length = 36, updatable = false)
+	private String cardReference;
 
-    @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "last_four_digits", nullable = false,
-            length = 4, updatable = false)
-    private String lastFourDigits;
+	@Column(name = "owner_user_id", nullable = false, length = 128, updatable = false)
+	private String ownerUserId;
 
-    @Column(name = "balance", nullable = false,
-            precision = 19, scale = 2)
-    private BigDecimal balance;
+	@Column(name = "card_holder_name", nullable = false, length = 100)
+	private String cardHolderName;
 
-    @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "currency", nullable = false,
-            length = 3, updatable = false)
-    private String currency;
+	@JdbcTypeCode(SqlTypes.CHAR)
+	@Column(name = "last_four_digits", nullable = false, length = 4, updatable = false)
+	private String lastFourDigits;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.VARCHAR)
-    @Column(name = "status", nullable = false, length = 25)
-    private CardStatus status;
+	@Column(name = "balance", nullable = false, precision = 19, scale = 2)
+	private BigDecimal balance;
 
-    @Column(name = "expiry_date", nullable = false)
-    private LocalDate expiryDate;
+	@JdbcTypeCode(SqlTypes.CHAR)
+	@Column(name = "currency", nullable = false, length = 3, updatable = false)
+	private String currency;
 
-    @Version
-    @Column(name = "version", nullable = false)
-    private Long version;
+	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
+	@Column(name = "status", nullable = false, length = 25)
+	private CardStatus status;
 
-    @Column(name = "created_at", nullable = false,
-            updatable = false)
-    private LocalDateTime createdAt;
+	@Column(name = "expiry_date", nullable = false)
+	private LocalDate expiryDate;
 
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
+	@Version
+	@Column(name = "version", nullable = false)
+	private Long version;
 
-    public static Card create(
-            String ownerUserId,
-            String cardHolderName,
-            String lastFourDigits,
-            LocalDate expiryDate) {
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private LocalDateTime createdAt;
 
-        if (ownerUserId == null || ownerUserId.isBlank()
-                || ownerUserId.length() > 128) {
-            throw new IllegalArgumentException("Invalid user ID");
-        }
+	@Column(name = "updated_at", nullable = false)
+	private LocalDateTime updatedAt;
+	@Column(name = "failed_otp_attempts", nullable = false)
+	private int failedOtpAttempts = 0;
 
-        if (cardHolderName == null || cardHolderName.isBlank()
-                || cardHolderName.length() > 100) {
-            throw new IllegalArgumentException("Invalid cardholder name");
-        }
+	@Column(name = "blocked_at")
+	private LocalDateTime blockedAt;
 
-        if (lastFourDigits == null
-                || !lastFourDigits.matches("[0-9]{4}")) {
-            throw new IllegalArgumentException("Invalid last four digits");
-        }
+	@Column(name = "otp_locked_until")
+	private LocalDateTime otpLockedUntil;
 
-        Objects.requireNonNull(expiryDate, "Expiry date is required");
+	@Column(name = "activated_at")
+	private LocalDateTime activatedAt;
 
-        Card card = new Card();
+	@Column(name = "deactivated_at")
+	private LocalDateTime deactivatedAt;
 
-        card.cardReference = UUID.randomUUID().toString();
-        card.ownerUserId = ownerUserId;
-        card.cardHolderName = cardHolderName;
-        card.lastFourDigits = lastFourDigits;
-        card.expiryDate = expiryDate;
-        card.balance = BigDecimal.ZERO.setScale(2);
-        card.currency = "INR";
-        card.status = CardStatus.PENDING_ACTIVATION;
+	public static Card create(String ownerUserId, String cardHolderName, String lastFourDigits, LocalDate expiryDate) {
 
-        return card;
-    }
+		if (ownerUserId == null || ownerUserId.isBlank() || ownerUserId.length() > 128) {
+			throw new IllegalArgumentException("Invalid user ID");
+		}
 
-    @PrePersist
-    private void onCreate() {
+		if (cardHolderName == null || cardHolderName.isBlank() || cardHolderName.length() > 100) {
+			throw new IllegalArgumentException("Invalid cardholder name");
+		}
 
-        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+		if (lastFourDigits == null || !lastFourDigits.matches("[0-9]{4}")) {
+			throw new IllegalArgumentException("Invalid last four digits");
+		}
 
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
+		Objects.requireNonNull(expiryDate, "Expiry date is required");
 
-    @PreUpdate
-    private void onUpdate() {
+		Card card = new Card();
 
-        this.updatedAt = LocalDateTime.now(ZoneOffset.UTC);
-    }
-    public void activate(LocalDate today) {
+		card.cardReference = UUID.randomUUID().toString();
+		card.ownerUserId = ownerUserId;
+		card.cardHolderName = cardHolderName;
+		card.lastFourDigits = lastFourDigits;
+		card.expiryDate = expiryDate;
+		card.balance = BigDecimal.ZERO.setScale(2);
+		card.currency = "INR";
+		card.status = CardStatus.PENDING_ACTIVATION;
 
-        if (status != CardStatus.PENDING_ACTIVATION
-                && status != CardStatus.INACTIVE) {
+		return card;
+	}
 
-            throw new BusinessException(
-                    ErrorCode.INVALID_CARD_STATUS);
-        }
+	@PrePersist
+	private void onCreate() {
 
-        if (isExpired(today)) {
+		LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
 
-            throw new BusinessException(
-                    ErrorCode.CARD_EXPIRED);
-        }
+		this.createdAt = now;
+		this.updatedAt = now;
+	}
 
-        this.status = CardStatus.ACTIVE;
-    }
+	@PreUpdate
+	private void onUpdate() {
 
+		this.updatedAt = LocalDateTime.now(ZoneOffset.UTC);
+	}
 
-    public void deactivate() {
+	public void activate(LocalDate today) {
 
-        if (status != CardStatus.ACTIVE) {
+		if (status != CardStatus.PENDING_ACTIVATION && status != CardStatus.INACTIVE) {
 
-            throw new BusinessException(
-                    ErrorCode.INVALID_CARD_STATUS);
-        }
+			throw new BusinessException(ErrorCode.INVALID_CARD_STATUS);
+		}
 
-        this.status = CardStatus.INACTIVE;
-    }
+		if (isExpired(today)) {
 
+			throw new BusinessException(ErrorCode.CARD_EXPIRED);
+		}
 
-    public void block() {
+		this.status = CardStatus.ACTIVE;
+	}
 
-        if (status != CardStatus.ACTIVE) {
+	public void deactivate() {
 
-            throw new BusinessException(
-                    ErrorCode.INVALID_CARD_STATUS);
-        }
+		if (status != CardStatus.ACTIVE) {
 
-        this.status = CardStatus.BLOCKED;
-    }
+			throw new BusinessException(ErrorCode.INVALID_CARD_STATUS);
+		}
 
+		this.status = CardStatus.INACTIVE;
+	}
 
-    public boolean isExpired(LocalDate today) {
+	public void block() {
 
-        Objects.requireNonNull(today, "Date is required");
+		if (status != CardStatus.ACTIVE) {
 
-        return today.isAfter(this.expiryDate);
-    }
+			throw new BusinessException(ErrorCode.INVALID_CARD_STATUS);
+		}
 
+		this.status = CardStatus.BLOCKED;
+	}
 
-    public void validateActiveCard(LocalDate today) {
+	public boolean isExpired(LocalDate today) {
 
-        if (status != CardStatus.ACTIVE) {
+		Objects.requireNonNull(today, "Date is required");
 
-            throw new BusinessException(
-                    ErrorCode.CARD_NOT_ACTIVE);
-        }
+		return today.isAfter(this.expiryDate);
+	}
 
-        if (isExpired(today)) {
+	public void validateActiveCard(LocalDate today) {
 
-            throw new BusinessException(
-                    ErrorCode.CARD_EXPIRED);
-        }
-    }
-    private static final BigDecimal MAX_TRANSACTION_AMOUNT =
-            new BigDecimal("50000.00");
+		if (status != CardStatus.ACTIVE) {
 
-    private static final BigDecimal MAX_CARD_BALANCE =
-            new BigDecimal("100000.00");
-    
+			throw new BusinessException(ErrorCode.CARD_NOT_ACTIVE);
+		}
 
-public void reload(BigDecimal amount, LocalDate today) {
+		if (isExpired(today)) {
 
-    validateActiveCard(today);
+			throw new BusinessException(ErrorCode.CARD_EXPIRED);
+		}
+	}
 
-    BigDecimal validAmount = validateAmount(amount);
+	private static final BigDecimal MAX_TRANSACTION_AMOUNT = new BigDecimal("50000.00");
 
-    BigDecimal newBalance = this.balance.add(validAmount);
+	private static final BigDecimal MAX_CARD_BALANCE = new BigDecimal("100000.00");
 
-    if (newBalance.compareTo(MAX_CARD_BALANCE) > 0) {
+	public void reload(BigDecimal amount, LocalDate today) {
 
-        throw new BusinessException(
-                ErrorCode.BALANCE_LIMIT_EXCEEDED);
-    }
+		validateActiveCard(today);
 
-    this.balance = newBalance;
-}
+		BigDecimal validAmount = validateAmount(amount);
 
+		BigDecimal newBalance = this.balance.add(validAmount);
 
-public void debit(BigDecimal amount, LocalDate today) {
+		if (newBalance.compareTo(MAX_CARD_BALANCE) > 0) {
 
-    validateActiveCard(today);
+			throw new BusinessException(ErrorCode.BALANCE_LIMIT_EXCEEDED);
+		}
 
-    BigDecimal validAmount = validateAmount(amount);
+		this.balance = newBalance;
+	}
 
-    if (this.balance.compareTo(validAmount) < 0) {
+	public void debit(BigDecimal amount, LocalDate today) {
 
-        throw new BusinessException(
-                ErrorCode.INSUFFICIENT_BALANCE);
-    }
+		validateActiveCard(today);
 
-    this.balance = this.balance.subtract(validAmount);
-}
+		BigDecimal validAmount = validateAmount(amount);
 
+		if (this.balance.compareTo(validAmount) < 0) {
 
-private BigDecimal validateAmount(BigDecimal amount) {
+			throw new BusinessException(ErrorCode.INSUFFICIENT_BALANCE);
+		}
 
-    if (amount == null || amount.signum() <= 0) {
+		this.balance = this.balance.subtract(validAmount);
+	}
 
-        throw new BusinessException(
-                ErrorCode.INVALID_AMOUNT);
-    }
+	private BigDecimal validateAmount(BigDecimal amount) {
 
-    BigDecimal normalizedAmount;
+		if (amount == null || amount.signum() <= 0) {
 
-    try {
+			throw new BusinessException(ErrorCode.INVALID_AMOUNT);
+		}
 
-        normalizedAmount =
-                amount.setScale(2, RoundingMode.UNNECESSARY);
+		BigDecimal normalizedAmount;
 
-    } catch (ArithmeticException ex) {
+		try {
 
-        throw new BusinessException(
-                ErrorCode.INVALID_AMOUNT);
-    }
+			normalizedAmount = amount.setScale(2, RoundingMode.UNNECESSARY);
 
-    if (normalizedAmount.compareTo(MAX_TRANSACTION_AMOUNT) > 0) {
+		} catch (ArithmeticException ex) {
 
-        throw new BusinessException(
-                ErrorCode.TRANSACTION_LIMIT_EXCEEDED);
-    }
+			throw new BusinessException(ErrorCode.INVALID_AMOUNT);
+		}
 
-    return normalizedAmount;
-}
+		if (normalizedAmount.compareTo(MAX_TRANSACTION_AMOUNT) > 0) {
+
+			throw new BusinessException(ErrorCode.TRANSACTION_LIMIT_EXCEEDED);
+		}
+
+		return normalizedAmount;
+	}
+
+	public boolean isOtpLocked(LocalDateTime now) {
+
+		return otpLockedUntil != null && now.isBefore(otpLockedUntil);
+	}
+
+	public void validateOtpNotLocked(LocalDateTime now) {
+
+		if (isOtpLocked(now)) {
+
+			throw new BusinessException(ErrorCode.OTP_VERIFICATION_LOCKED);
+		}
+	}
+
+	public void recordFailedOtpAttempt(LocalDateTime now) {
+
+	    validateOtpNotLocked(now);
+
+	    // Reset attempts once the previous cooldown completes.
+	    if (otpLockedUntil != null
+	            && !now.isBefore(otpLockedUntil)
+	            && failedOtpAttempts == 3) {
+
+	        failedOtpAttempts = 0;
+
+	        // Preserve recovery eligibility for blocked cards.
+	        if (status != CardStatus.BLOCKED) {
+
+	            otpLockedUntil = null;
+	        }
+	    }
+
+	    failedOtpAttempts = Math.min(
+	            failedOtpAttempts + 1,
+	            3
+	    );
+
+	    if (failedOtpAttempts >= 3) {
+
+	        applyOtpSecurityLock(now);
+	    }
+	}
+
+	public void applyOtpSecurityLock(LocalDateTime now) {
+
+		if (isOtpLocked(now)) {
+			return;
+		}
+
+		failedOtpAttempts = 3;
+
+		otpLockedUntil = now.plusHours(24);
+
+		if (status == CardStatus.ACTIVE) {
+
+			status = CardStatus.BLOCKED;
+
+			blockedAt = now;
+		}
+	}
+
+	public void resetOtpFailures(LocalDateTime now) {
+
+		validateOtpNotLocked(now);
+
+		failedOtpAttempts = 0;
+
+		otpLockedUntil = null;
+	}
+
+	public void activateWithOtp(LocalDateTime now) {
+
+		validateOtpNotLocked(now);
+
+		// Reuse existing card activation business logic
+		activate(now.toLocalDate());
+
+		activatedAt = now;
+
+		resetOtpFailures(now);
+	}
+
+	public void deactivateWithOtp(LocalDateTime now) {
+
+		validateOtpNotLocked(now);
+
+		// Reuse existing deactivation logic
+		deactivate();
+
+		deactivatedAt = now;
+
+		resetOtpFailures(now);
+	}
+	public void validateUnblockEligibility(LocalDateTime now) {
+
+	    if (status != CardStatus.BLOCKED) {
+
+	        throw new BusinessException(
+	                ErrorCode.INVALID_CARD_STATUS
+	        );
+	    }
+
+	    if (blockedAt == null || otpLockedUntil == null) {
+
+	        throw new BusinessException(
+	                ErrorCode.INVALID_CARD_STATUS
+	        );
+	    }
+
+	    validateOtpNotLocked(now);
+
+	    if (isExpired(now.toLocalDate())) {
+
+	        throw new BusinessException(
+	                ErrorCode.CARD_EXPIRED
+	        );
+	    }
+	}
+	public void unblockWithOtp(LocalDateTime now) {
+
+	    validateUnblockEligibility(now);
+
+	    resetOtpFailures(now);
+
+	    this.status = CardStatus.ACTIVE;
+
+	    this.blockedAt = null;
+
+	    this.activatedAt = now;
+	}
 
 }
